@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "BrokerProfile": {
+      "title": "BrokerProfile",
+      "description": "Non-secret broker and MT5 account metadata owned by the authenticated user. Raw API tokens are encrypted locally on-device.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "label": { "type": "string", "description": "Human-readable account label." },
+        "brokerType": {
+          "type": "string",
+          "enum": ["MT5_METAAPI", "OANDA", "BINANCE", "CUSTOM_REST", "PAPER_SANDBOX"],
+          "description": "Broker connector implementation."
+        },
+        "endpointOrRegion": { "type": "string", "description": "MetaApi region slug or REST base URL." },
+        "accountIdentifier": { "type": "string", "description": "Broker or MT5 account identifier." },
+        "serverName": { "type": "string", "description": "Broker server name." },
+        "currency": { "type": "string", "description": "Account base currency." },
+        "paperMode": { "type": "boolean", "description": "Whether this connection executes in paper or demo mode." },
+        "active": { "type": "boolean", "description": "Whether this profile is currently selected." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "label",
+        "brokerType",
+        "endpointOrRegion",
+        "accountIdentifier",
+        "serverName",
+        "currency",
+        "paperMode",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TradingStrategy": {
+      "title": "TradingStrategy",
+      "description": "Algorithmic trading strategy configuration including 0.68 Golden Retracement parameters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "name": { "type": "string", "description": "Strategy preset display name." },
+        "strategyType": {
+          "type": "string",
+          "enum": ["GOLDEN_068", "TREND_PULLBACK", "LIQUIDITY_SWEEP", "CUSTOM"],
+          "description": "Core strategy family."
+        },
+        "symbol": { "type": "string", "description": "Target market symbol such as XAUUSD or BTCUSD." },
+        "timeframe": {
+          "type": "string",
+          "enum": ["1m", "5m", "15m", "30m", "1h", "4h", "1d"],
+          "description": "Primary candle timeframe."
+        },
+        "goldenLevel": { "type": "number", "description": "Target Fibonacci retracement ratio (default 0.680)." },
+        "goldenZoneLow": { "type": "number", "description": "Lower golden pocket bound (default 0.618)." },
+        "goldenZoneHigh": { "type": "number", "description": "Upper golden pocket bound (default 0.705)." },
+        "swingLookback": { "type": "integer", "description": "Candles used for swing high/low detection." },
+        "emaFastPeriod": { "type": "integer", "description": "Fast EMA period for trend alignment." },
+        "emaSlowPeriod": { "type": "integer", "description": "Slow EMA period for trend alignment." },
+        "requireTrendFilter": { "type": "boolean", "description": "Require EMA trend alignment before entry." },
+        "entryMode": {
+          "type": "string",
+          "enum": ["PULLBACK_CONFIRM", "ZONE_SCALE", "INSTANT_TOUCH"],
+          "description": "Trigger mode inside the 0.68 golden zone."
+        },
+        "active": { "type": "boolean", "description": "Whether this strategy preset is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "strategyType",
+        "symbol",
+        "timeframe",
+        "goldenLevel",
+        "goldenZoneLow",
+        "goldenZoneHigh",
+        "swingLookback",
+        "emaFastPeriod",
+        "emaSlowPeriod",
+        "requireTrendFilter",
+        "entryMode",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RiskSettings": {
+      "title": "RiskSettings",
+      "description": "User risk management guardrails applied before any automated order is dispatched.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "sizingMode": {
+          "type": "string",
+          "enum": ["FIXED_LOT", "EQUITY_RISK_PERCENT"],
+          "description": "Position sizing method."
+        },
+        "fixedLotSize": { "type": "number", "description": "Fixed lot volume when FIXED_LOT is selected." },
+        "riskPercentPerTrade": { "type": "number", "description": "Percent of account equity risked per trade." },
+        "stopLossMode": {
+          "type": "string",
+          "enum": ["SWING_INVALIDATION", "ATR_MULTIPLE", "FIXED_PIPS"],
+          "description": "Stop-loss placement method."
+        },
+        "stopLossPips": { "type": "number", "description": "Fixed stop-loss distance in pips." },
+        "atrMultiplier": { "type": "number", "description": "ATR multiplier for dynamic stop-loss." },
+        "takeProfitRatio": { "type": "number", "description": "Target Risk-to-Reward multiple." },
+        "trailingStopEnabled": { "type": "boolean", "description": "Enable trailing stop protection." },
+        "breakEvenAtR": { "type": "number", "description": "R-multiple trigger to move stop-loss to break-even." },
+        "maxDailyDrawdownPercent": { "type": "number", "description": "Daily equity drawdown kill-switch threshold." },
+        "maxOpenPositions": { "type": "integer", "description": "Maximum concurrent open trades." },
+        "maxSpreadPips": { "type": "number", "description": "Maximum allowed bid-ask spread in pips." },
+        "sessionFilterEnabled": { "type": "boolean", "description": "Restrict trading to configured UTC hours." },
+        "sessionStartHourUtc": { "type": "integer", "description": "Session start hour in UTC (0-23)." },
+        "sessionEndHourUtc": { "type": "integer", "description": "Session end hour in UTC (0-23)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "sizingMode",
+        "fixedLotSize",
+        "riskPercentPerTrade",
+        "stopLossMode",
+        "stopLossPips",
+        "atrMultiplier",
+        "takeProfitRatio",
+        "trailingStopEnabled",
+        "breakEvenAtR",
+        "maxDailyDrawdownPercent",
+        "maxOpenPositions",
+        "maxSpreadPips",
+        "sessionFilterEnabled",
+        "sessionStartHourUtc",
+        "sessionEndHourUtc",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TradeJournalEntry": {
+      "title": "TradeJournalEntry",
+      "description": "Executed trade record and 0.68 retracement telemetry stored in the user's journal.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "ticketId": { "type": "string", "description": "Broker ticket or paper order identifier." },
+        "brokerLabel": { "type": "string", "description": "Broker profile label." },
+        "symbol": { "type": "string", "description": "Traded market symbol." },
+        "side": { "type": "string", "enum": ["BUY", "SELL"], "description": "Order direction." },
+        "volume": { "type": "number", "description": "Lot volume." },
+        "openPrice": { "type": "number", "description": "Entry execution price." },
+        "closePrice": { "type": "number", "description": "Exit price (0 while open)." },
+        "stopLoss": { "type": "number", "description": "Stop-loss price." },
+        "takeProfit": { "type": "number", "description": "Take-profit price." },
+        "profitUsd": { "type": "number", "description": "Floating or realized profit in USD." },
+        "retracementRatio": { "type": "number", "description": "Fibonacci retracement ratio at entry." },
+        "strategyName": { "type": "string", "description": "Strategy preset name." },
+        "executionNote": { "type": "string", "description": "Audit note describing entry or exit reason." },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"], "description": "Position lifecycle state." },
+        "paperTrade": { "type": "boolean", "description": "True if executed in paper sandbox." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "ticketId",
+        "brokerLabel",
+        "symbol",
+        "side",
+        "volume",
+        "openPrice",
+        "closePrice",
+        "stopLoss",
+        "takeProfit",
+        "profitUsd",
+        "retracementRatio",
+        "strategyName",
+        "executionNote",
+        "status",
+        "paperTrade",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/broker_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/BrokerProfile" },
+      "description": "Per-user connected MT5 and broker account metadata."
+    },
+    "/users/{userId}/strategies/{strategyId}": {
+      "schema": { "$ref": "#/entities/TradingStrategy" },
+      "description": "Per-user saved 0.68 Golden Retracement and custom strategy presets."
+    },
+    "/users/{userId}/risk_settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/RiskSettings" },
+      "description": "Per-user risk management configuration."
+    },
+    "/users/{userId}/journal_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/TradeJournalEntry" },
+      "description": "Per-user trade execution journal and closed history."
+    }
+  }
+}

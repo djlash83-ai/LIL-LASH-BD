@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBrokerProfile(data, userId) {
+      return data.userId == userId &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 60 &&
+             data.brokerType in ['MT5_METAAPI', 'OANDA', 'BINANCE', 'CUSTOM_REST', 'PAPER_SANDBOX'] &&
+             data.endpointOrRegion is string && data.endpointOrRegion.size() >= 1 && data.endpointOrRegion.size() <= 160 &&
+             data.accountIdentifier is string && data.accountIdentifier.size() >= 1 && data.accountIdentifier.size() <= 80 &&
+             data.serverName is string && data.serverName.size() <= 80 &&
+             data.currency is string && data.currency.size() >= 2 && data.currency.size() <= 10 &&
+             data.paperMode is bool &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTradingStrategy(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.strategyType in ['GOLDEN_068', 'TREND_PULLBACK', 'LIQUIDITY_SWEEP', 'CUSTOM'] &&
+             data.symbol is string && data.symbol.size() >= 3 && data.symbol.size() <= 20 &&
+             data.timeframe in ['1m', '5m', '15m', '30m', '1h', '4h', '1d'] &&
+             data.goldenLevel is number && data.goldenLevel >= 0.50 && data.goldenLevel <= 0.886 &&
+             data.goldenZoneLow is number && data.goldenZoneLow >= 0.382 && data.goldenZoneLow <= 0.786 &&
+             data.goldenZoneHigh is number && data.goldenZoneHigh >= 0.500 && data.goldenZoneHigh <= 0.886 &&
+             data.goldenZoneLow <= data.goldenLevel && data.goldenLevel <= data.goldenZoneHigh &&
+             data.swingLookback is int && data.swingLookback >= 10 && data.swingLookback <= 200 &&
+             data.emaFastPeriod is int && data.emaFastPeriod >= 5 && data.emaFastPeriod <= 50 &&
+             data.emaSlowPeriod is int && data.emaSlowPeriod >= 20 && data.emaSlowPeriod <= 300 &&
+             data.emaFastPeriod < data.emaSlowPeriod &&
+             data.requireTrendFilter is bool &&
+             data.entryMode in ['PULLBACK_CONFIRM', 'ZONE_SCALE', 'INSTANT_TOUCH'] &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRiskSettings(data, userId) {
+      return data.userId == userId &&
+             data.sizingMode in ['FIXED_LOT', 'EQUITY_RISK_PERCENT'] &&
+             data.fixedLotSize is number && data.fixedLotSize >= 0.01 && data.fixedLotSize <= 100.0 &&
+             data.riskPercentPerTrade is number && data.riskPercentPerTrade >= 0.1 && data.riskPercentPerTrade <= 10.0 &&
+             data.stopLossMode in ['SWING_INVALIDATION', 'ATR_MULTIPLE', 'FIXED_PIPS'] &&
+             data.stopLossPips is number && data.stopLossPips >= 5.0 && data.stopLossPips <= 1000.0 &&
+             data.atrMultiplier is number && data.atrMultiplier >= 0.5 && data.atrMultiplier <= 5.0 &&
+             data.takeProfitRatio is number && data.takeProfitRatio >= 1.0 && data.takeProfitRatio <= 10.0 &&
+             data.trailingStopEnabled is bool &&
+             data.breakEvenAtR is number && data.breakEvenAtR >= 0.5 && data.breakEvenAtR <= 5.0 &&
+             data.maxDailyDrawdownPercent is number && data.maxDailyDrawdownPercent >= 0.5 && data.maxDailyDrawdownPercent <= 25.0 &&
+             data.maxOpenPositions is int && data.maxOpenPositions >= 1 && data.maxOpenPositions <= 50 &&
+             data.maxSpreadPips is number && data.maxSpreadPips >= 0.5 && data.maxSpreadPips <= 200.0 &&
+             data.sessionFilterEnabled is bool &&
+             data.sessionStartHourUtc is int && data.sessionStartHourUtc >= 0 && data.sessionStartHourUtc <= 23 &&
+             data.sessionEndHourUtc is int && data.sessionEndHourUtc >= 0 && data.sessionEndHourUtc <= 23 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.userId == userId &&
+             data.ticketId is string && data.ticketId.size() >= 1 && data.ticketId.size() <= 80 &&
+             data.brokerLabel is string && data.brokerLabel.size() >= 1 && data.brokerLabel.size() <= 60 &&
+             data.symbol is string && data.symbol.size() >= 3 && data.symbol.size() <= 20 &&
+             data.side in ['BUY', 'SELL'] &&
+             data.volume is number && data.volume >= 0.01 && data.volume <= 100.0 &&
+             data.openPrice is number && data.openPrice > 0 &&
+             data.closePrice is number && data.closePrice >= 0 &&
+             data.stopLoss is number && data.stopLoss >= 0 &&
+             data.takeProfit is number && data.takeProfit >= 0 &&
+             data.profitUsd is number &&
+             data.retracementRatio is number && data.retracementRatio >= 0.0 && data.retracementRatio <= 2.0 &&
+             data.strategyName is string && data.strategyName.size() >= 1 && data.strategyName.size() <= 60 &&
+             data.executionNote is string && data.executionNote.size() <= 240 &&
+             data.status in ['OPEN', 'CLOSED'] &&
+             data.paperTrade is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/broker_profiles/{profileId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow create: if isOwner(userId) && isValidId(profileId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'label', 'brokerType', 'endpointOrRegion',
+                         'accountIdentifier', 'serverName', 'currency',
+                         'paperMode', 'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'label', 'brokerType', 'endpointOrRegion',
+                         'accountIdentifier', 'serverName', 'currency',
+                         'paperMode', 'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBrokerProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(profileId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidBrokerProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'label', 'brokerType', 'endpointOrRegion', 'accountIdentifier',
+                         'serverName', 'currency', 'paperMode', 'active', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+
+    match /users/{userId}/strategies/{strategyId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(strategyId);
+      allow create: if isOwner(userId) && isValidId(strategyId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'strategyType', 'symbol', 'timeframe',
+                         'goldenLevel', 'goldenZoneLow', 'goldenZoneHigh', 'swingLookback',
+                         'emaFastPeriod', 'emaSlowPeriod', 'requireTrendFilter',
+                         'entryMode', 'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'strategyType', 'symbol', 'timeframe',
+                         'goldenLevel', 'goldenZoneLow', 'goldenZoneHigh', 'swingLookback',
+                         'emaFastPeriod', 'emaSlowPeriod', 'requireTrendFilter',
+                         'entryMode', 'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTradingStrategy(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(strategyId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTradingStrategy(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'strategyType', 'symbol', 'timeframe',
+                         'goldenLevel', 'goldenZoneLow', 'goldenZoneHigh', 'swingLookback',
+                         'emaFastPeriod', 'emaSlowPeriod', 'requireTrendFilter',
+                         'entryMode', 'active', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(strategyId);
+    }
+
+    match /users/{userId}/risk_settings/{settingsId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(settingsId);
+      allow create: if isOwner(userId) && isValidId(settingsId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'sizingMode', 'fixedLotSize', 'riskPercentPerTrade',
+                         'stopLossMode', 'stopLossPips', 'atrMultiplier', 'takeProfitRatio',
+                         'trailingStopEnabled', 'breakEvenAtR', 'maxDailyDrawdownPercent',
+                         'maxOpenPositions', 'maxSpreadPips', 'sessionFilterEnabled',
+                         'sessionStartHourUtc', 'sessionEndHourUtc', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'sizingMode', 'fixedLotSize', 'riskPercentPerTrade',
+                         'stopLossMode', 'stopLossPips', 'atrMultiplier', 'takeProfitRatio',
+                         'trailingStopEnabled', 'breakEvenAtR', 'maxDailyDrawdownPercent',
+                         'maxOpenPositions', 'maxSpreadPips', 'sessionFilterEnabled',
+                         'sessionStartHourUtc', 'sessionEndHourUtc', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidRiskSettings(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(settingsId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidRiskSettings(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'sizingMode', 'fixedLotSize', 'riskPercentPerTrade',
+                         'stopLossMode', 'stopLossPips', 'atrMultiplier', 'takeProfitRatio',
+                         'trailingStopEnabled', 'breakEvenAtR', 'maxDailyDrawdownPercent',
+                         'maxOpenPositions', 'maxSpreadPips', 'sessionFilterEnabled',
+                         'sessionStartHourUtc', 'sessionEndHourUtc', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(settingsId);
+    }
+
+    match /users/{userId}/journal_entries/{entryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow create: if isOwner(userId) && isValidId(entryId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'ticketId', 'brokerLabel', 'symbol', 'side',
+                         'volume', 'openPrice', 'closePrice', 'stopLoss', 'takeProfit',
+                         'profitUsd', 'retracementRatio', 'strategyName', 'executionNote',
+                         'status', 'paperTrade', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'ticketId', 'brokerLabel', 'symbol', 'side',
+                         'volume', 'openPrice', 'closePrice', 'stopLoss', 'takeProfit',
+                         'profitUsd', 'retracementRatio', 'strategyName', 'executionNote',
+                         'status', 'paperTrade', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidJournalEntry(incoming(), userId);
+      // Terminal state lock: once CLOSED, entry cannot be mutated
+      allow update: if isOwner(userId) && isValidId(entryId) &&
+                       existing().status == 'OPEN' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().ticketId == existing().ticketId &&
+                       incoming().symbol == existing().symbol &&
+                       incoming().side == existing().side &&
+                       isValidJournalEntry(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'closePrice', 'stopLoss', 'takeProfit', 'profitUsd',
+                         'executionNote', 'status', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+  }
+}

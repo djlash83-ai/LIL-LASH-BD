@@ -1,0 +1,6 @@
+{
+  "name": "Titan X Bot",
+  "description": "Automated Forex, Crypto, and MT5 trading bot with 0.68 Golden Retracement strategy, live broker API key integration, and advanced risk management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
